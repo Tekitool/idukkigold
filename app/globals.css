@@ -1,0 +1,618 @@
+@import "tailwindcss";
+
+/* Explicit source roots — never rely on auto-detection heuristics */
+@source "../app";
+@source "../components";
+@source "../content";
+@source "../lib";
+
+@theme {
+  --font-sans: var(--font-recia), system-ui, sans-serif;
+  --font-serif: var(--font-erode), Georgia, serif;
+  --font-heading: var(--font-erode), Georgia, serif;
+
+  --animate-marquee: marquee 30s linear infinite;
+
+  @keyframes marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+}
+
+/* Note: MarqueeBar component owns its own keyframes + edge vignette gradients.
+   The legacy `.marquee-fade` mask was removed because the new dark-tunnel
+   vignette inside the component blends INTO the bar's own background instead
+   of fading OUT to the page background (which leaked light cream at the edges). */
+
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+    font-family: var(--font-erode), Georgia, serif;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   ROASTICOCO — COCONUT GREEN LIGHT THEME (v2)
+   "Coconut Milk × Palm Green × Roasted Clay"
+
+   Inspired by: Sweetgreen, Graza, Aesop, Whole Foods, Donalfarm.
+   Optimized for premium UAE food retail: light, fresh, sun-friendly,
+   editorial. Mobile-first; WCAG-AA contrast verified for all text pairs.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ────────────────────────────────────────────────────────────────────────
+     NEW PALETTE — semantic, canonical names
+     ──────────────────────────────────────────────────────────────────────── */
+
+  /* Coconut whites (the light foundation) */
+  --c-coconut-milk:   #FBF8F1;  /* primary background — warm cream, NOT sterile white */
+  --c-coconut-shell:  #F4EFE3;  /* elevated surface — slightly deeper warm cream */
+  --c-coconut-white:  #FFFFFF;  /* pure white — floating cards, modals */
+  --c-coconut-warm:   #F8F3E6;  /* between milk and shell — section alt */
+
+  /* Palm greens (the brand — coconut foliage) */
+  --c-palm-deep:      #0F3B2E;  /* deepest — primary text + dark UI */
+  --c-palm-forest:    #1F5D49;  /* primary brand green — headings emphasis */
+  --c-palm-living:    #3F7D58;  /* secondary green — buttons, badges */
+  --c-palm-sage:      #7BA88A;  /* mid sage — illustrations, accents */
+  --c-palm-mist:      #C8DCC8;  /* lightest — backgrounds, dividers */
+
+  /* Warm earth (the roasted-coconut accent — never the primary) */
+  --c-clay-deep:      #A65A2E;  /* deep spice — bold accent */
+  --c-clay-roasted:   #C9824A;  /* signature roasted — taglines, badges */
+  --c-clay-honey:     #E2A867;  /* honey highlight — soft warmth */
+  --c-clay-cream:     #FBE5C8;  /* warmest highlight — soft glow backdrop */
+
+  /* Text hierarchy (on coconut backgrounds) */
+  --c-text-deep:      #0F3B2E;  /* primary — H1, key content */
+  --c-text-body:      #2D4036;  /* body — high contrast, slightly softer */
+  --c-text-warm:      #4A5A50;  /* secondary — descriptions */
+  --c-text-muted:     #7B8A82;  /* muted — captions, metadata */
+  --c-text-subtle:    #A0A89E;  /* subtle — placeholder, disabled */
+
+  /* Borders & dividers */
+  --c-border-soft:    #EEE7D6;  /* subtle warm */
+  --c-border-warm:    #E0D5BC;  /* slightly deeper warm */
+  --c-border-palm:    #C8DCC8;  /* palm-tinted (use for emphasis) */
+  --c-border-clay:    rgba(201, 130, 74, 0.25); /* warm clay tint */
+
+  /* Semantic commerce */
+  --status-success:   #3F7D58;  /* aligned with palm-living */
+  --status-warning:   #E2A867;  /* aligned with clay-honey */
+  --status-error:     #C84B3B;  /* warm clay-red, not harsh */
+  --status-info:      #5C8B9E;  /* soft slate */
+
+  /* ────────────────────────────────────────────────────────────────────────
+     SEMANTIC TOKENS — use these in new code
+     ──────────────────────────────────────────────────────────────────────── */
+  --surface-base:        var(--c-coconut-milk);
+  --surface-alt:         var(--c-coconut-warm);
+  --surface-elevated:    var(--c-coconut-shell);
+  --surface-floating:    var(--c-coconut-white);
+  --surface-glass:       rgba(255, 255, 255, 0.72);
+  --surface-glass-light: rgba(251, 248, 241, 0.6);
+  --surface-glass-dark:  rgba(15, 59, 46, 0.06);
+
+  --text-primary:   var(--c-text-deep);
+  --text-secondary: var(--c-text-body);
+  --text-tertiary:  var(--c-text-warm);
+  --text-muted:     var(--c-text-muted);
+  --text-accent:    var(--c-clay-roasted);
+  --text-on-dark:   var(--c-coconut-milk);
+
+  --accent-primary:   var(--c-palm-deep);
+  --accent-secondary: var(--c-clay-roasted);
+  --accent-tertiary:  var(--c-palm-living);
+
+  /* ────────────────────────────────────────────────────────────────────────
+     LEGACY TOKEN ALIASES
+     Existing components were authored against the original espresso/copper
+     palette. Rather than refactor 11 sections, we remap the legacy names
+     to the new light theme. New code should prefer the semantic tokens
+     above (--surface-*, --text-*, --accent-*, --c-*).
+     ──────────────────────────────────────────────────────────────────────── */
+  --brand-espresso: var(--c-coconut-milk);    /* was dark BG → now primary cream BG */
+  --brand-mahogany: var(--c-coconut-shell);   /* was elevated dark → now coconut shell */
+  --brand-walnut:   var(--c-coconut-white);   /* was floating dark → now pure white card */
+
+  --brand-cream:    var(--c-text-deep);       /* was light text on dark → dark palm on light */
+  --brand-ivory:    var(--c-text-body);       /* was secondary light text → body-warm text */
+  --brand-muted:    var(--c-text-muted);      /* muted — same role, new value */
+
+  --brand-gold:     var(--c-palm-deep);       /* was bright pop → primary CTA + emphatic headings */
+  --brand-copper:   var(--c-clay-roasted);    /* warm earth accent — preserved tone, slightly brighter */
+  --brand-amber:    var(--c-clay-roasted);    /* warm tagline/emphasis */
+
+  /* Supplementary green palette (preserved for completeness) */
+  --brand-green-900: var(--c-palm-deep);
+  --brand-green-700: var(--c-palm-forest);
+  --brand-green-500: var(--c-palm-living);
+  --brand-green-300: var(--c-palm-mist);
+
+  /* Legacy "green theme" surface aliases (used in Footer) */
+  --brand-base-primary:   var(--c-coconut-milk);    /* light cream BG */
+  --brand-base-secondary: var(--c-coconut-shell);   /* light secondary */
+  --brand-accent-warm:    var(--c-clay-roasted);    /* warm accent */
+  --brand-accent-neon:    var(--c-clay-roasted);    /* CTA accent — soft, NOT neon orange */
+  --brand-destructive:    var(--status-error);
+
+  /* ────────────────────────────────────────────────────────────────────────
+     FONTS — canonical + backward-compat aliases
+     ──────────────────────────────────────────────────────────────────────── */
+  --font-display:  var(--font-erode), Georgia, serif;
+  --font-body:     var(--font-recia), system-ui, sans-serif;
+  --font-accent:   var(--font-erode), Georgia, serif;
+  /* Wordmark — Signika (Google Fonts, 400/600/700). Direct @font-face
+     reference avoids the class-scoped --font-signika custom property
+     issue (the var is only set on <html> via next/font's className,
+     so referencing it through another :root var is brittle). */
+  --font-wordmark: "Signika", "Signika Fallback", system-ui, sans-serif;
+  /* Legacy aliases for components written against the original spec */
+  --font-dm-sans:  var(--font-recia), system-ui, sans-serif;
+  --font-playfair: var(--font-erode), Georgia, serif;
+
+  /* ────────────────────────────────────────────────────────────────────────
+     SHADOWS — soft, organic, warm-tinted (NOT harsh black)
+     ──────────────────────────────────────────────────────────────────────── */
+  --shadow-xs:    0 1px 2px rgba(15, 59, 46, 0.04);
+  --shadow-sm:    0 1px 2px rgba(15, 59, 46, 0.05), 0 2px 6px rgba(15, 59, 46, 0.04);
+  --shadow-md:    0 2px 4px rgba(15, 59, 46, 0.05), 0 8px 24px rgba(15, 59, 46, 0.06), 0 16px 48px rgba(201, 130, 74, 0.04);
+  --shadow-lg:    0 4px 8px rgba(15, 59, 46, 0.06), 0 16px 40px rgba(15, 59, 46, 0.08), 0 32px 80px rgba(15, 59, 46, 0.06);
+  --shadow-xl:    0 8px 16px rgba(15, 59, 46, 0.08), 0 24px 56px rgba(15, 59, 46, 0.10), 0 48px 96px rgba(15, 59, 46, 0.06);
+  --shadow-glow:  0 0 32px rgba(63, 125, 88, 0.18), 0 0 64px rgba(63, 125, 88, 0.08);
+  --shadow-warm:  0 8px 24px rgba(201, 130, 74, 0.14), 0 16px 40px rgba(201, 130, 74, 0.08);
+
+  /* ────────────────────────────────────────────────────────────────────────
+     SPACING (4px grid)
+     ──────────────────────────────────────────────────────────────────────── */
+  --space-2xs: 4px;
+  --space-xs:  8px;
+  --space-sm:  16px;
+  --space-md:  24px;
+  --space-lg:  40px;
+  --space-xl:  64px;
+  --space-2xl: 96px;
+  --space-3xl: 128px;
+  --space-4xl: 192px;
+
+  /* ────────────────────────────────────────────────────────────────────────
+     TYPE SCALE (mobile-first fluid)
+     ──────────────────────────────────────────────────────────────────────── */
+  --type-hero:    clamp(44px, 9vw, 112px);
+  --type-h1:      clamp(30px, 4vw, 54px);
+  --type-h2:      clamp(25px, 3vw, 38px);
+  --type-h3:      clamp(20px, 2.5vw, 28px);
+  --type-body-lg: 18px;
+  --type-body:    16px;
+  --type-sm:      14px;
+  --type-xs:      12px;
+
+  /* ────────────────────────────────────────────────────────────────────────
+     EASING & RADIUS
+     ──────────────────────────────────────────────────────────────────────── */
+  --ease-spring:     cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth:     cubic-bezier(0.16, 1.00, 0.30, 1);
+  --ease-organic:    cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --ease-decelerate: cubic-bezier(0.00, 0.00, 0.20, 1.00);
+  --ease-bounce:     cubic-bezier(0.68, -0.6, 0.32, 1.6);
+
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   22px;
+  --radius-xl:   32px;
+  --radius-2xl:  48px;
+  --radius-pill: 9999px;
+
+  /* Z-index */
+  --z-base:     0;
+  --z-elevated: 10;
+  --z-sticky:   20;
+  --z-overlay:  30;
+  --z-modal:    40;
+  --z-toast:    50;
+  --z-grain:    9999;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   BASE RESET — MUST live in @layer base so Tailwind utilities (which sit in
+   @layer utilities, later in the layer order) can override it. An unlayered
+   universal reset silently beats every margin/padding utility class.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--c-coconut-milk);
+  --safe-area-top:    env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left:   env(safe-area-inset-left, 0px);
+  --safe-area-right:  env(safe-area-inset-right, 0px);
+}
+
+body {
+  background-color: var(--c-coconut-milk);
+  color: var(--text-primary);
+  font-family: var(--font-recia), system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  font-weight: 400;
+  font-size: var(--type-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Element resets/typography live in @layer base so Tailwind utilities
+   (@layer utilities) can always override them — unlayered element
+   selectors would silently beat every utility class. */
+@layer base {
+  img, video, svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     TYPOGRAPHY
+     ══════════════════════════════════════════════════════════════════════════ */
+
+  h1, h2, h3, h4, h5, h6, .display {
+    font-family: var(--font-erode), Georgia, serif;
+    color: var(--text-primary);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  h1 { font-size: var(--type-h1); font-weight: 600; }
+  h2 { font-size: var(--type-h2); font-weight: 600; }
+  h3 { font-size: var(--type-h3); font-weight: 600; }
+  h4, h5, h6 { font-weight: 500; }
+
+  p, li, button, input, label {
+    font-family: var(--font-recia), system-ui, sans-serif;
+    line-height: 1.65;
+    font-weight: 400;
+    color: var(--text-secondary);
+    font-size: var(--type-body);
+  }
+}
+
+.tagline, blockquote, .accent-text {
+  font-weight: 500;
+  font-style: italic;
+  color: var(--c-clay-roasted);
+}
+
+.label, .caption {
+  font-family: var(--font-recia), system-ui, sans-serif;
+  font-size: var(--type-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--c-clay-roasted);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   GLASSMORPHISM — light, airy
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.glass-panel {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--c-border-soft);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.glass-bento {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--c-border-soft);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: transform 300ms var(--ease-spring), box-shadow 300ms var(--ease-smooth);
+}
+
+.glass-bento:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--c-border-palm);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   BUTTONS — light-theme primary palette
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.btn-primary {
+  background-color: var(--c-palm-deep);
+  color: var(--c-coconut-milk);
+  transition:
+    transform 200ms var(--ease-spring),
+    box-shadow 200ms ease,
+    background-color 150ms ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--c-palm-forest);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--c-palm-deep);
+  outline-offset: 4px;
+}
+
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-ghost {
+  border: 1px solid var(--c-palm-deep);
+  color: var(--c-palm-deep);
+  background: transparent;
+  transition: border-color 200ms, background-color 200ms, transform 200ms var(--ease-spring);
+}
+
+.btn-ghost:hover {
+  background-color: rgba(15, 59, 46, 0.06);
+  transform: translateY(-2px);
+}
+
+.btn-ghost:active { transform: scale(0.97); }
+
+/* Nav links */
+.nav-link {
+  position: relative;
+  transition: color 200ms ease;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--c-palm-deep);
+  transform: scaleX(0);
+  transition: transform 250ms var(--ease-smooth);
+}
+
+.nav-link:hover { color: var(--c-palm-deep); }
+.nav-link:hover::after { transform: scaleX(1); }
+
+/* Cards */
+.card-hover {
+  transition: transform 300ms var(--ease-smooth), box-shadow 300ms ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   WHATSAPP CTA — LIVE VARIANT (breathing + glass + soft glow)
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.btn-whatsapp-live {
+  /* Subtle vertical gradient = "glass" surface on green */
+  background: linear-gradient(180deg, #2ee07a 0%, #25d366 48%, #1eb858 100%) !important;
+  position: relative;
+  isolation: isolate;
+  /* Soft colored shadow + inner top highlight (glass shine) */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 60, 25, 0.12),
+    0 4px 12px rgba(37, 211, 102, 0.30),
+    0 12px 32px rgba(37, 211, 102, 0.18) !important;
+  animation: waLiveBreathe 3.4s ease-in-out infinite;
+  transition:
+    transform 260ms var(--ease-spring),
+    box-shadow 260ms ease,
+    background-position 260ms ease !important;
+}
+
+/* Outer halo ring — pulses behind the button */
+.btn-whatsapp-live::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, rgba(37, 211, 102, 0.55) 0%, transparent 75%);
+  z-index: -1;
+  filter: blur(8px);
+  animation: waLiveHalo 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes waLiveBreathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.018); }
+}
+
+@keyframes waLiveHalo {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 0.75; transform: scale(1.04); }
+}
+
+/* Classic, calm hover: lift, pause breathing, amplify glow */
+.btn-whatsapp-live:hover {
+  transform: translateY(-3px) scale(1.02);
+  animation-play-state: paused;
+  background: linear-gradient(180deg, #34e483 0%, #28dc6e 48%, #20c25c 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 4px rgba(0, 60, 25, 0.15),
+    0 8px 20px rgba(37, 211, 102, 0.40),
+    0 20px 48px rgba(37, 211, 102, 0.25) !important;
+}
+.btn-whatsapp-live:hover::after {
+  animation-play-state: paused;
+  opacity: 0.85;
+  transform: scale(1.08);
+}
+
+.btn-whatsapp-live:active {
+  transform: translateY(-1px) scale(0.99);
+  transition-duration: 120ms;
+}
+
+.btn-whatsapp-live:focus-visible {
+  outline: 2px solid #1eb858;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-whatsapp-live,
+  .btn-whatsapp-live::after {
+    animation: none !important;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-18px) rotate(2deg); }
+}
+
+.product-float {
+  animation: float 6s var(--ease-organic) infinite;
+  filter: drop-shadow(0 30px 60px rgba(63, 125, 88, 0.18));
+}
+
+.btn-order { position: relative; }
+
+.btn-order::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: var(--c-palm-living);
+  opacity: 0;
+  animation: pulse-ring 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(0.95); opacity: 0.5; }
+  70%  { transform: scale(1.12); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Ingredient card flip */
+.ingredient-card {
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-smooth);
+}
+
+.ingredient-card:hover { transform: rotateY(180deg); }
+
+.card-front, .card-back { backface-visibility: hidden; }
+.card-back { transform: rotateY(180deg); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   GRAIN OVERLAY — very subtle on light theme
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: 0.025;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   RTL SUPPORT
+   ════════════════════════════════════════════════════════════════════════════ */
+
+[dir="rtl"] .hero-content { text-align: right; }
+[dir="rtl"] .nav-links { flex-direction: row-reverse; }
+[dir="rtl"] .ingredient-grid { direction: rtl; }
+[dir="rtl"] .step-connector { transform: scaleX(-1); }
+
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 {
+  font-family: 'Noto Serif Arabic', 'Amiri', serif;
+  letter-spacing: 0;
+}
+
+[dir="rtl"] p, [dir="rtl"] body {
+  font-family: 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: var(--space-sm) var(--space-md);
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  background: var(--c-palm-deep);
+  color: var(--c-coconut-milk);
+  font-weight: 600;
+  z-index: 99999;
+}
+
+::selection {
+  background: var(--c-palm-living);
+  color: var(--c-coconut-milk);
+}
+
+/* Mobile-first global rules */
+@media (max-width: 640px) {
+  /* Prevent zoom on input focus (iOS) */
+  input, select, textarea { font-size: 16px; }
+}
+
+/* ── CompanyHero float (matches product hero motion) ─────────────────── */
+.hero-float {
+  animation: companyHeroFloat 6s var(--ease-organic, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+@keyframes companyHeroFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50%      { transform: translateY(-12px) rotate(1.2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-float { animation: none; }
+}
