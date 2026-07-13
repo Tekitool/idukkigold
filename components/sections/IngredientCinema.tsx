@@ -50,15 +50,15 @@ export default function IngredientCinema() {
           <Parallax speed={26} className="ic-art-wrap">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/elements/coconut-bowl.webp"
+              src="/images/elements/roasticoco-powder01.webp"
               alt=""
               aria-hidden="true"
-              width={796}
-              height={815}
+              width={2400}
+              height={1600}
               loading="lazy"
               decoding="async"
               style={{
-                width: 'clamp(140px, 22vw, 230px)',
+                width: 'clamp(200px, 32vw, 340px)',
                 height: 'auto',
                 margin: '0 auto 18px',
                 filter: 'drop-shadow(0 18px 30px rgba(15,59,46,0.18))',
@@ -124,6 +124,14 @@ export default function IngredientCinema() {
           .ingredient-grid {
             grid-template-columns: 1fr !important;
           }
+          /* single-column cards get a little extra height so the back face
+             (photo + full text stack) never clips */
+          .ic-flip {
+            aspect-ratio: 3 / 4 !important;
+          }
+          .ic-back-desc {
+            -webkit-line-clamp: 3 !important;
+          }
         }
       `}</style>
     </section>
@@ -142,6 +150,10 @@ interface Ingredient {
   emoji: string
   color: string
   image: string
+  /** Front-face bowl photo (4:5) — overrides `image` when present. */
+  imageBowl?: string
+  /** Back-face close-up on white (square). */
+  imageDetail?: string
   description: string
 }
 
@@ -155,6 +167,7 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
   return (
     <motion.div
       variants={cardVariants}
+      className="ic-flip"
       style={{
         position: 'relative',
         aspectRatio: '4 / 5',
@@ -192,21 +205,23 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
           }}
           aria-hidden={isFlipped}
         >
-          {/* Ingredient Image */}
+          {/* Ingredient Image — bowl photo when uploaded, placeholder until */}
           <Image
-            src={ingredient.image}
+            src={ingredient.imageBowl ?? ingredient.image}
             alt={ingredient.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             style={{ objectFit: 'cover' }}
           />
 
-          {/* Gradient Overlay — soft cream wash at bottom for text contrast */}
+          {/* Gradient overlay — roasted-brown wash from the top, fading out
+              behind the name label; the photo runs clean to the bottom edge */}
           <div
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(to bottom, transparent 35%, rgba(251,248,241,0.55) 70%, rgba(15,59,46,0.92) 100%)',
+              background:
+                'linear-gradient(to bottom, rgba(28,16,8,0.78) 0%, rgba(28,16,8,0.34) 26%, transparent 50%)',
             }}
           />
 
@@ -230,25 +245,26 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
             {ingredient.emoji}
           </div>
 
-          {/* Ingredient Name — bottom */}
+          {/* Ingredient Name — top left, over the brown wash */}
           <div
             style={{
               position: 'absolute',
-              bottom: 0,
+              top: 0,
               left: 0,
-              right: 0,
+              right: '64px', /* clear the emoji chip in the top-right corner */
               padding: 'var(--space-md)',
             }}
           >
             <p
               style={{
                 fontFamily: 'var(--font-erode)',
-                fontSize: '22px',
-                fontWeight: 600,
+                fontSize: 'clamp(24px, 2vw, 28px)',
+                fontWeight: 650,
                 color: '#FFFFFF',
                 letterSpacing: '-0.02em',
+                lineHeight: 1.12,
                 margin: 0,
-                textShadow: '0 1px 12px rgba(15,59,46,0.4)',
+                textShadow: '0 1px 14px rgba(28,16,8,0.5)',
               }}
             >
               {ingredient.name}
@@ -256,11 +272,13 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
             <p
               style={{
                 fontFamily: 'var(--font-recia)',
-                fontSize: 'var(--type-xs)',
-                color: 'rgba(255,255,255,0.85)',
-                marginTop: '4px',
-                letterSpacing: '0.04em',
-                textShadow: '0 1px 8px rgba(15,59,46,0.4)',
+                fontSize: '13.5px',
+                fontWeight: 500,
+                color: 'rgba(255,255,255,0.92)',
+                marginTop: '6px',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                textShadow: '0 1px 10px rgba(28,16,8,0.5)',
               }}
             >
               {ingredient.origin}
@@ -268,24 +286,82 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
           </div>
         </div>
 
-        {/* BACK FACE */}
+        {/* BACK FACE — close-up on top, all content below */}
         <div
           className="card-back"
           style={{
             position: 'absolute',
             inset: 0,
             borderRadius: 'var(--radius-lg)',
-            background: 'var(--c-coconut-white)',
+            /* pure white when the close-up exists so its background blends
+               seamlessly into the card */
+            background: ingredient.imageDetail ? '#FFFFFF' : 'var(--c-coconut-white)',
             border: '1px solid var(--c-border-soft)',
-            padding: 'var(--space-md)',
             display: 'flex',
             flexDirection: 'column',
-            gap: 'var(--space-xs)',
             overflow: 'hidden',
             boxShadow: 'var(--shadow-md)',
           }}
           aria-hidden={!isFlipped}
         >
+          {/* Close-up band — top of the card. `contain` keeps the whole
+              photo visible (never cropped); its white studio background
+              merges into the white card. */}
+          {ingredient.imageDetail ? (
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '42%',
+                flexShrink: 0,
+                background: '#FFFFFF',
+                display: 'flex',
+                justifyContent: 'center',
+              }}
+            >
+              {/* inner box matches the photo's 5:4 shape so the edge fade
+                  tracks the photo itself, not the full-width band */}
+              <div
+                style={{
+                  position: 'relative',
+                  height: '100%',
+                  aspectRatio: '5 / 4',
+                  maxWidth: '100%',
+                }}
+              >
+                <Image
+                  src={ingredient.imageDetail}
+                  alt={`${ingredient.name} — close-up`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  style={{
+                    objectFit: 'contain',
+                    /* the studio shots have a faintly grey backdrop — fade the
+                       photo edges so it melts into the white card instead of
+                       showing a hard rectangle */
+                    maskImage:
+                      'radial-gradient(ellipse 100% 100% at 50% 50%, black 55%, transparent 96%)',
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 100% 100% at 50% 50%, black 55%, transparent 96%)',
+                  }}
+                />
+              </div>
+            </div>
+          ) : null}
+
+          {/* Text content */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 'var(--space-xs)',
+              padding: ingredient.imageDetail
+                ? '4px var(--space-md) var(--space-md)'
+                : 'var(--space-md)',
+              flexGrow: 1,
+              minHeight: 0,
+            }}
+          >
           {/* Back: Ingredient Name */}
           <h3
             style={{
@@ -350,21 +426,30 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
             }}
           />
 
-          {/* Description */}
+          {/* Description — clamped when the close-up shares the card */}
           <p
+            className="ic-back-desc"
             style={{
               fontFamily: 'var(--font-dm-sans)',
               fontSize: 'var(--type-sm)',
               color: 'var(--text-secondary)',
               lineHeight: 1.65,
               margin: 0,
-              flexGrow: 1,
+              flexGrow: ingredient.imageDetail ? 0 : 1,
+              ...(ingredient.imageDetail
+                ? {
+                    display: '-webkit-box',
+                    WebkitLineClamp: 4,
+                    WebkitBoxOrient: 'vertical' as const,
+                    overflow: 'hidden',
+                  }
+                : {}),
             }}
           >
             {ingredient.description}
           </p>
 
-          {/* Flip hint */}
+          {/* Flip hint — pinned to the bottom edge */}
           <p
             style={{
               fontFamily: 'var(--font-dm-sans)',
@@ -372,11 +457,13 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
               color: 'var(--brand-muted)',
               textAlign: 'center',
               margin: 0,
+              marginTop: 'auto',
               opacity: 0.6,
             }}
           >
             Tap to flip back
           </p>
+          </div>
         </div>
       </div>
     </motion.div>

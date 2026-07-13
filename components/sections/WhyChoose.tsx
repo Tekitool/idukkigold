@@ -89,7 +89,7 @@ export default function WhyChoose() {
       id="why-choose"
       role="region"
       aria-label="Why choose ROASTICOCO"
-      className="relative overflow-hidden bg-[var(--brand-base-secondary)] py-24 md:py-32 px-6 md:px-8"
+      className="relative overflow-hidden bg-[var(--brand-base-secondary)] py-16 md:py-28 px-6 md:px-8"
     >
       {/* Subtle background radial glow */}
       <div

@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import Hero from '@/components/sections/Hero'
+import VideoHero from '@/components/sections/VideoHero'
 import TrustBar from '@/components/sections/TrustBar'
 import { ProductJsonLd, FaqJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import { ROASTICOCO } from '@/content/products'
@@ -46,12 +47,14 @@ export default function RoasticocoPage() {
           { name: 'ROASTICOCO', href: '/products/roasticoco' },
         ]}
       />
-      <Header />
+      <Header onDark />
       <main id="main">
+        {/* Cinematic looping video hero; the product hero follows below */}
+        <VideoHero />
         <Hero />
         <TrustBar />
-        <BrandStory />
         <IngredientCinema />
+        <BrandStory />
         <HowItWorks />
         <RecipeHub />
         <NutritionSection />

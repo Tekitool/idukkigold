@@ -7,7 +7,7 @@ export default function HomeCta() {
   return (
     <section
       aria-label="Order or get in touch"
-      className="relative overflow-hidden bg-[var(--c-palm-deep)] px-5 py-20 md:px-12 md:py-28"
+      className="relative overflow-hidden bg-[var(--c-palm-deep)] px-5 py-16 md:px-12 md:py-24"
     >
       <div
         aria-hidden="true"

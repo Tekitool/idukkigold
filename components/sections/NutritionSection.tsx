@@ -2,48 +2,30 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
+import Image from 'next/image'
 import { NUTRITION } from '@/lib/constants'
 
-// ── Recharts dynamic imports (avoid SSR) ─────────────────────────────────
-/* Recharts' public component types conflict with next/dynamic's expected
-   `ComponentType` shape (string union types for `legendType`/`layout`).
-   Runtime is fine; cast the loader through `unknown` to silence the
-   over-narrowed type check. */
-import type { ComponentType } from 'react'
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const RadialBarChart = dynamic(
-  () => import('recharts').then(m => m.RadialBarChart as unknown as ComponentType<any>),
-  { ssr: false }
-)
-const RadialBar = dynamic(
-  () => import('recharts').then(m => m.RadialBar as unknown as ComponentType<any>),
-  { ssr: false }
-)
-const Legend = dynamic(
-  () => import('recharts').then(m => m.Legend as unknown as ComponentType<any>),
-  { ssr: false }
-)
-const ResponsiveContainer = dynamic(
-  () => import('recharts').then(m => m.ResponsiveContainer as unknown as ComponentType<any>),
-  { ssr: false }
-)
-/* eslint-enable @typescript-eslint/no-explicit-any */
+// ── Chart (client-only) ───────────────────────────────────────────────────
+/* The whole chart is one dynamic import: recharts requires its children
+   (RadialBar/Legend) to be real recharts types, so they must not be
+   wrapped in next/dynamic individually — that renders an empty surface. */
+const NutritionChart = dynamic(() => import('./NutritionChart'), { ssr: false })
 
 // ── Chart datasets — coconut-green palette ───────────────────────────────
-// Values per printed pack panel (LABEL-01). Fills: clay-roasted (fat),
-// clay-deep (protein), palm-sage (carbs), palm-forest (fiber).
+// Values per printed pack panel (LABEL-01). Fills reference the glossy
+// gradients defined inside NutritionChart (clay → palm-forest family).
 const chartData100g = [
-  { name: 'Total Fat',  value: 35.39, max: 78,  fill: '#C9824A' },
-  { name: 'Protein',   value: 16.51, max: 50,  fill: '#A65A2E' },
-  { name: 'Carbs',     value: 41.74, max: 300, fill: '#7BA88A' },
-  { name: 'Fiber',     value: 17.82, max: 28,  fill: '#1F5D49' },
+  { name: 'Total Fat',  value: 35.39, max: 78,  fill: 'url(#ng-fat)' },
+  { name: 'Protein',   value: 16.51, max: 50,  fill: 'url(#ng-protein)' },
+  { name: 'Carbs',     value: 41.74, max: 300, fill: 'url(#ng-carbs)' },
+  { name: 'Fiber',     value: 17.82, max: 28,  fill: 'url(#ng-fiber)' },
 ]
 
 const chartDataServing = [
-  { name: 'Total Fat',  value: 3.54, max: 78,  fill: '#C9824A' },
-  { name: 'Protein',   value: 1.65, max: 50,  fill: '#A65A2E' },
-  { name: 'Carbs',     value: 4.17, max: 300, fill: '#7BA88A' },
-  { name: 'Fiber',     value: 1.78, max: 28,  fill: '#1F5D49' },
+  { name: 'Total Fat',  value: 3.54, max: 78,  fill: 'url(#ng-fat)' },
+  { name: 'Protein',   value: 1.65, max: 50,  fill: 'url(#ng-protein)' },
+  { name: 'Carbs',     value: 4.17, max: 300, fill: 'url(#ng-carbs)' },
+  { name: 'Fiber',     value: 1.78, max: 28,  fill: 'url(#ng-fiber)' },
 ]
 
 // ── Nutrition table rows ──────────────────────────────────────────────────
@@ -171,27 +153,142 @@ export default function NutritionSection() {
           }
         }
 
-        /* ── LEFT: Chart side ── */
-        .nutrition-chart-side {
+        /* ── LEFT: pack photo side ── */
+        .nutrition-photo-side {
           display: flex;
           flex-direction: column;
-          gap: var(--space-md);
+          gap: var(--space-lg);
         }
 
-        .nutrition-chart-wrapper {
-          background: var(--surface-elevated);
-          border: 1px solid rgba(181, 98, 42, 0.2);
-          border-radius: var(--radius-lg);
-          padding: var(--space-md);
-          aspect-ratio: 1;
-          max-width: 420px;
+        @media (max-width: 900px) {
+          /* on mobile the numbers lead; the pack photo follows as evidence */
+          .nutrition-photo-side {
+            order: 2;
+          }
+        }
+
+        /* ── Glass chart ──
+           A frosted-glass card floating over glowing colour orbs; the
+           backdrop blur diffuses the orbs so the glass reads as real. */
+        .nutrition-chart-stage {
+          position: relative;
+          max-width: 460px;
           width: 100%;
           margin: 0 auto;
         }
 
+        .nutrition-chart-stage::before,
+        .nutrition-chart-stage::after {
+          content: '';
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(44px);
+          z-index: 0;
+          pointer-events: none;
+        }
+
+        .nutrition-chart-stage::before {
+          width: 62%;
+          height: 62%;
+          top: -6%;
+          left: 0;
+          background: radial-gradient(circle, rgba(201, 130, 74, 0.55) 0%, rgba(201, 130, 74, 0) 70%);
+        }
+
+        .nutrition-chart-stage::after {
+          width: 58%;
+          height: 58%;
+          bottom: -4%;
+          right: 0;
+          background: radial-gradient(circle, rgba(74, 124, 89, 0.5) 0%, rgba(74, 124, 89, 0) 70%);
+        }
+
+        .nutrition-chart-glass {
+          position: relative;
+          z-index: 1;
+          aspect-ratio: 1;
+          width: 100%;
+          border-radius: 28px;
+          padding: var(--space-md);
+          background: linear-gradient(
+            150deg,
+            rgba(255, 255, 255, 0.62) 0%,
+            rgba(255, 255, 255, 0.26) 52%,
+            rgba(255, 255, 255, 0.46) 100%
+          );
+          backdrop-filter: blur(20px) saturate(1.35);
+          -webkit-backdrop-filter: blur(20px) saturate(1.35);
+          border: 1px solid rgba(255, 255, 255, 0.75);
+          box-shadow:
+            0 28px 56px -20px rgba(74, 44, 26, 0.32),
+            0 6px 16px rgba(74, 44, 26, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            inset 0 -20px 36px -22px rgba(181, 98, 42, 0.2);
+          overflow: hidden;
+        }
+
+        /* diagonal sheen sweeping across the glass */
+        .nutrition-chart-glass::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            118deg,
+            transparent 32%,
+            rgba(255, 255, 255, 0.5) 46%,
+            rgba(255, 255, 255, 0.12) 54%,
+            transparent 66%
+          );
+          pointer-events: none;
+        }
+
+        /* lift the rings off the glass */
+        .nutrition-chart-glass .recharts-radial-bar-sector {
+          filter: drop-shadow(0 6px 10px rgba(28, 16, 8, 0.28));
+        }
+
+        /* centre KPI inside the donut */
+        .nutrition-chart-kpi {
+          position: absolute;
+          top: calc(50% - 16px);
+          left: 50%;
+          transform: translate(-50%, -50%);
+          text-align: center;
+          pointer-events: none;
+          z-index: 2;
+        }
+
+        .nutrition-chart-kpi .kpi-value {
+          display: block;
+          font-family: var(--font-erode), Georgia, serif;
+          font-size: clamp(30px, 3.4vw, 42px);
+          font-weight: 700;
+          letter-spacing: -0.03em;
+          line-height: 1;
+          color: var(--c-palm-deep, #1F5D49);
+        }
+
+        .nutrition-chart-kpi .kpi-unit {
+          font-size: 0.42em;
+          font-weight: 500;
+          margin-left: 3px;
+          opacity: 0.75;
+        }
+
+        .nutrition-chart-kpi .kpi-per {
+          display: block;
+          font-family: var(--font-dm-sans), sans-serif;
+          font-size: var(--type-xs);
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          font-weight: 500;
+          color: var(--brand-muted);
+          margin-top: 6px;
+        }
+
         @media (max-width: 900px) {
-          .nutrition-chart-wrapper {
-            max-width: 340px;
+          .nutrition-chart-stage {
+            max-width: 360px;
           }
         }
 
@@ -338,6 +435,32 @@ export default function NutritionSection() {
           font-weight: 500;
           color: var(--brand-cream);
           text-align: right;
+        }
+
+        /* ── Pack-back photo card ── */
+        .nutrition-pack-card {
+          background: var(--surface-elevated);
+          border: 1px solid rgba(181, 98, 42, 0.2);
+          border-radius: var(--radius-md);
+          padding: var(--space-sm);
+        }
+
+        .nutrition-pack-img {
+          position: relative;
+          width: 100%;
+          aspect-ratio: 2 / 3;
+          border-radius: var(--radius-sm);
+          overflow: hidden;
+        }
+
+        .nutrition-pack-caption {
+          font-family: var(--font-dm-sans), sans-serif;
+          font-size: var(--type-xs);
+          color: var(--brand-muted);
+          text-align: center;
+          line-height: 1.5;
+          padding: var(--space-sm) var(--space-xs) 4px;
+          margin: 0;
         }
 
         /* ── Storage callout ── */
@@ -508,41 +631,53 @@ export default function NutritionSection() {
           {/* Two-column layout */}
           <div className="nutrition-grid">
 
-            {/* LEFT — Chart */}
-            <div className="nutrition-chart-side">
-              <div className="nutrition-chart-wrapper">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadialBarChart
-                    innerRadius="20%"
-                    outerRadius="90%"
-                    data={chartData}
-                    startAngle={180}
-                    endAngle={-180}
-                  >
-                    <RadialBar
-                      dataKey="value"
-                      cornerRadius={6}
-                      background={{ fill: 'rgba(255,255,255,0.04)' }}
-                      isAnimationActive
-                      animationBegin={0}
-                      animationDuration={900}
-                      animationEasing="ease-out"
-                    />
-                    <Legend
-                      iconSize={10}
-                      layout="horizontal"
-                      verticalAlign="bottom"
-                      align="center"
-                      wrapperStyle={{
-                        fontFamily: 'var(--font-dm-sans), sans-serif',
-                        fontSize: '11px',
-                        color: 'var(--brand-muted)',
-                        letterSpacing: '0.04em',
-                        paddingTop: '8px',
-                      }}
-                    />
-                  </RadialBarChart>
-                </ResponsiveContainer>
+            {/* LEFT — the pack itself */}
+            <div className="nutrition-photo-side">
+              {/* Pack-back photo — the printed panel itself */}
+              <figure className="nutrition-pack-card" style={{ margin: 0 }}>
+                <div className="nutrition-pack-img">
+                  <Image
+                    src="/images/package-back.webp"
+                    alt="Back of the ROASTICOCO pack showing the printed nutrition panel"
+                    fill
+                    sizes="(max-width: 900px) 100vw, 50vw"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
+                <figcaption className="nutrition-pack-caption">
+                  The back of every ROASTICOCO pack — the printed panel these
+                  figures are transcribed from.
+                </figcaption>
+              </figure>
+
+              {/* Storage callout */}
+              <div className="storage-callout" role="note" aria-label="Storage instructions">
+                <span className="storage-callout-icon" aria-hidden="true">🌡️</span>
+                <div className="storage-callout-content">
+                  <p className="storage-callout-title">Storage</p>
+                  <p className="storage-callout-text">
+                    Reseal airtight after use and store in a cool, dry place.
+                    Best before 6 months from the packing date on your pack.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT — glass chart, stats, table */}
+            <div className="nutrition-data-side">
+              <div className="nutrition-chart-stage">
+                <div className="nutrition-chart-glass">
+                  <NutritionChart data={chartData} />
+                  <div className="nutrition-chart-kpi" aria-hidden="true">
+                    <span className="kpi-value">
+                      {d.calories.toFixed(0)}
+                      <span className="kpi-unit">kcal</span>
+                    </span>
+                    <span className="kpi-per">
+                      {activeView === '100g' ? 'per 100 g' : 'per 1 tbsp'}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Toggle */}
@@ -562,10 +697,6 @@ export default function NutritionSection() {
                   Per 1 tbsp (~10 g)
                 </button>
               </div>
-            </div>
-
-            {/* RIGHT — Stats + Table */}
-            <div className="nutrition-data-side">
 
               {/* 2×2 stat cards */}
               <div className="nutrition-stat-grid">
@@ -615,19 +746,6 @@ export default function NutritionSection() {
                   </div>
                 ))}
               </div>
-
-              {/* Storage callout */}
-              <div className="storage-callout" role="note" aria-label="Storage instructions">
-                <span className="storage-callout-icon" aria-hidden="true">🌡️</span>
-                <div className="storage-callout-content">
-                  <p className="storage-callout-title">Storage</p>
-                  <p className="storage-callout-text">
-                    Reseal airtight after use and store in a cool, dry place.
-                    Best before 6 months from the packing date on your pack.
-                  </p>
-                </div>
-              </div>
-
             </div>
           </div>
 

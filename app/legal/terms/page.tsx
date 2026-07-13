@@ -49,7 +49,7 @@ export default function TermsPage() {
               </p>
             </div>
             <div>
-              <h2 className="mb-2 font-heading text-xl font-semibold text-[var(--c-palm-deep)]">Who you're buying from</h2>
+              <h2 className="mb-2 font-heading text-xl font-semibold text-[var(--c-palm-deep)]">Who you&apos;re buying from</h2>
               <p>
                 Products are imported and distributed in the UAE by {ENTITIES.importer.name},{' '}
                 {ENTITIES.importer.location}, under the Idukki Gold brand.

@@ -609,10 +609,10 @@ export default function Footer() {
               <p className="ft-copy">
                 Copyright © {new Date().getFullYear()} Idukki Gold. All rights reserved.
               </p>
-              {/* Entity line — exactly as printed on pack (LABEL-01) */}
+              {/* Entity line — manufacturing partners are never named on the
+                  site (owner policy); importer as printed on pack (LABEL-01) */}
               <p className="ft-copy" style={{ maxWidth: 560 }}>
-                {ENTITIES.manufacturer.role} {ENTITIES.manufacturer.name},{' '}
-                {ENTITIES.manufacturer.location} · {ENTITIES.importer.role}{' '}
+                Made in Kerala, India · {ENTITIES.importer.role}{' '}
                 {ENTITIES.importer.name}, {ENTITIES.importer.location}
               </p>
             </div>

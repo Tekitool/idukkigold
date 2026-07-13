@@ -3,7 +3,9 @@ import Parallax from '@/components/ui/Parallax'
 import { ENTITIES } from '@/content/company'
 
 /* HeritageStory — company story + quality/manufacturing band.
-   Every factual line traces to the pack label or company record. */
+   Every factual line traces to the pack label or company record.
+   Manufacturing partners are never named on the site (owner policy) —
+   step 02 describes the units generically. */
 export default function HeritageStory() {
   const steps = [
     {
@@ -14,7 +16,7 @@ export default function HeritageStory() {
     {
       k: '02',
       title: 'Made with discipline',
-      body: `Manufactured by ${ENTITIES.manufacturer.name} in ${ENTITIES.manufacturer.location}, in an FSSAI-licensed facility — the licence number is printed on every pack.`,
+      body: 'Made in high-tech, high-quality manufacturing units in Kerala, India — every facility FSSAI-licensed, with the licence number printed on every pack.',
     },
     {
       k: '03',
@@ -32,7 +34,7 @@ export default function HeritageStory() {
     <section
       id="our-story"
       aria-label="Our story and quality standards"
-      className="relative overflow-hidden bg-[var(--c-coconut-warm)] px-5 py-20 md:px-12 md:py-28"
+      className="relative overflow-hidden bg-[var(--c-coconut-warm)] px-5 py-14 md:px-12 md:py-24"
     >
       {/* Faint frond in the section corner — depth without clutter */}
       <Parallax
@@ -82,7 +84,7 @@ export default function HeritageStory() {
 
           {/* Real pack artwork — the bowl of roasted powder itself. In-flow,
               so it can never overlap text at any viewport. */}
-          <Parallax speed={24} className="mt-10 self-center lg:self-start">
+          <Parallax speed={10} className="mt-8 self-center lg:self-start">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/elements/roasticoco-powder01.webp"
@@ -97,8 +99,9 @@ export default function HeritageStory() {
           </Parallax>
         </div>
 
-        {/* Journey steps */}
-        <ol className="grid gap-4 sm:grid-cols-2" aria-label="How we work">
+        {/* Journey steps — content-start keeps cards at their natural height
+            instead of stretching to fill the (taller) narrative column */}
+        <ol className="grid gap-4 self-center sm:grid-cols-2 content-start" aria-label="How we work">
           {steps.map((s) => (
             <li
               key={s.k}

@@ -35,7 +35,7 @@ export default function ProductsPage() {
 
         <section
           aria-label="Product catalogue"
-          className="bg-[var(--c-coconut-milk)] px-5 pb-24 pt-4 md:px-12"
+          className="bg-[var(--c-coconut-milk)] px-5 pb-16 pt-4 md:px-12 md:pb-24"
         >
           <div className="mx-auto grid max-w-[1320px] gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {PRODUCTS.map((p, i) => (

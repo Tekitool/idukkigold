@@ -36,9 +36,31 @@ export const EMAIL = CONTACT.email
 
 /* ── INGREDIENTS (presentation data for IngredientCinema) ─────────────────
    The 9-ingredient list is printed on pack [H]. Flavour notes are sensory
-   descriptions, not measurable claims. Images: local placeholders until
-   real photography lands. */
-export const INGREDIENTS = [
+   descriptions, not measurable claims.
+   Photography (per ingredient, in /images/ingredients/):
+   • imageBowl   — card FRONT: wooden bowl heaped with the ingredient,
+                   4:5 portrait (1200×1500), e.g. roasted-coconut-bowl.webp
+   • imageDetail — card BACK:  clean close-up on pure white, square
+                   (1200×1200), e.g. roasted-coconut-closeup.webp
+   Until both land, the front falls back to the gradient placeholder and
+   the back stays text-only. */
+export interface Ingredient {
+  id: number
+  name: string
+  nameAr: string
+  origin: string
+  flavorNote: string
+  emoji: string
+  color: string
+  image: string
+  /** Front-face bowl photo (4:5) — overrides `image` when present. */
+  imageBowl?: string
+  /** Back-face close-up on white (square). */
+  imageDetail?: string
+  description: string
+}
+
+export const INGREDIENTS: Ingredient[] = [
   {
     id: 1,
     name: 'Roasted Coconut',
@@ -48,6 +70,8 @@ export const INGREDIENTS = [
     emoji: '🥥',
     color: '#8B4513',
     image: '/images/ph/ingredient-1.svg',
+    imageBowl: '/images/ingredients/01-roastedcoconut.webp',
+    imageDetail: '/images/ingredients/01-roastedcoconu-close.webp',
     description:
       'The soul of ROASTICOCO. Coconut slow-roasted to a deep golden brown, unlocking complex nutty aromatics that no fresh coconut can replicate.',
   },
@@ -60,6 +84,8 @@ export const INGREDIENTS = [
     emoji: '🫘',
     color: '#D4A853',
     image: '/images/ph/ingredient-2.svg',
+    imageBowl: '/images/ingredients/02-chickpea.webp',
+    imageDetail: '/images/ingredients/02-chickpea-close.webp',
     description:
       'Creates the perfect body and texture. Roasted chana dal adds an earthy depth and acts as a natural thickening agent for velvety curries.',
   },
@@ -72,6 +98,8 @@ export const INGREDIENTS = [
     emoji: '🧅',
     color: '#C47A3A',
     image: '/images/ph/ingredient-3.svg',
+    imageBowl: '/images/ingredients/03-Shallots.webp',
+    imageDetail: '/images/ingredients/03-Shallots-close.webp',
     description:
       'Small shallots roasted before blending. They add a sweetness that balances the heat and builds the authentic South Indian curry base.',
   },
@@ -84,6 +112,8 @@ export const INGREDIENTS = [
     emoji: '🌿',
     color: '#4A7C59',
     image: '/images/ph/ingredient-4.svg',
+    imageBowl: '/images/ingredients/04-Fennelseed.webp',
+    imageDetail: '/images/ingredients/04-Fennelseed-close.webp',
     description:
       'The aromatic bridge. Fennel seeds add a subtle sweetness and help all nine flavors harmonize into a single, cohesive blend.',
   },
@@ -96,6 +126,8 @@ export const INGREDIENTS = [
     emoji: '🌱',
     color: '#6B8E23',
     image: '/images/ph/ingredient-5.svg',
+    imageBowl: '/images/ingredients/05-Fenugreek.webp',
+    imageDetail: '/images/ingredients/05-Fenugreek-close.webp',
     description:
       'The secret of traditional Kerala cooking. A pinch of fenugreek adds a warming bitterness that makes curries taste slow-cooked for hours.',
   },
@@ -108,6 +140,8 @@ export const INGREDIENTS = [
     emoji: '🟡',
     color: '#E8A020',
     image: '/images/ph/ingredient-6.svg',
+    imageBowl: '/images/ingredients/06-Turmeric.webp',
+    imageDetail: '/images/ingredients/06-Turmeric-close.webp',
     description:
       'Turmeric gives ROASTICOCO its warm golden hue and the earthy backbone every Kerala curry is built on.',
   },
@@ -120,6 +154,8 @@ export const INGREDIENTS = [
     emoji: '🌶️',
     color: '#C41E3A',
     image: '/images/ph/ingredient-7.svg',
+    imageBowl: '/images/ingredients/07-Redchilli.webp',
+    imageDetail: '/images/ingredients/07-Redchilli-close.webp',
     description:
       'Dried red chillies bring deep colour and smoky warmth — carefully balanced so ROASTICOCO delivers heat without overwhelming spice.',
   },
@@ -132,6 +168,8 @@ export const INGREDIENTS = [
     emoji: '🧄',
     color: '#B5622A',
     image: '/images/ph/ingredient-8.svg',
+    imageBowl: '/images/ingredients/08-Garlic.webp',
+    imageDetail: '/images/ingredients/08-Garlic-close.webp',
     description:
       'The backbone of all great curries. Roasted garlic concentrates its savory depth, creating a rich umami foundation.',
   },
@@ -144,6 +182,8 @@ export const INGREDIENTS = [
     emoji: '🍃',
     color: '#228B22',
     image: '/images/ph/ingredient-9.svg',
+    imageBowl: '/images/ingredients/09-CurryLeaves.webp',
+    imageDetail: '/images/ingredients/09-CurryLeaves-close.webp',
     description:
       "The unmistakable signature of Kerala cooking. Curry leaves, dried and roasted, release a citrusy herbal fragrance that's impossible to replicate.",
   },
@@ -272,7 +312,7 @@ export const FAQS = [
     question: 'Who makes ROASTICOCO?',
     questionAr: 'من يصنع روستيكوكو؟',
     answer:
-      'ROASTICOCO is manufactured by RAAZA Healthy Foods in Malappuram, Kerala, India, in an FSSAI-licensed facility, and exported by The Surya Legacy Ventures, Trivandrum. It is imported and distributed in the UAE by SBRP International Trading LLC, Dubai, under the Idukki Gold brand — bringing authentic Kerala food products to the UAE market.',
+      'ROASTICOCO is made in high-tech, high-quality manufacturing units in Kerala, India — every batch produced in an FSSAI-licensed facility, with the licence number printed on the pack. It is exported by The Surya Legacy Ventures, Trivandrum, and imported and distributed in the UAE by SBRP International Trading LLC, Dubai, under the Idukki Gold brand — bringing authentic Kerala food products to the UAE market.',
     category: 'company',
   },
 ] as const

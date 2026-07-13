@@ -2,7 +2,6 @@ import { SITE_URL } from '@/content/company'
 import { ORG_ID, LOCAL_ID } from '@/components/seo/SchemaMarkup'
 import type { Product } from '@/content/products'
 import type { Recipe } from '@/content/recipes'
-import { ENTITIES } from '@/content/company'
 import { FAQS } from '@/lib/constants'
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -37,16 +36,8 @@ export function ProductJsonLd({ product }: { product: Product }) {
         sku: product.sku,
         gtin13: product.gtin,
         brand: { '@type': 'Brand', '@id': ORG_ID, name: 'Idukki Gold' },
-        manufacturer: {
-          '@type': 'Organization',
-          name: ENTITIES.manufacturer.name,
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: 'Malappuram',
-            addressRegion: 'Kerala',
-            addressCountry: 'IN',
-          },
-        },
+        // No manufacturer node by policy: manufacturing partners are never
+        // named on the site, and schema.org Organizations are never invented.
         category: 'Food / Spices / Curry Base',
         description: `${product.description} ${product.allergenStatement}`,
         image: [`${SITE_URL}${product.image}`],

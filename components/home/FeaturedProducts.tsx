@@ -9,7 +9,7 @@ export default function FeaturedProducts() {
     <section
       id="featured-products"
       aria-label="Featured products"
-      className="bg-[var(--c-coconut-milk)] px-5 py-20 md:px-12 md:py-28"
+      className="bg-[var(--c-coconut-milk)] px-5 py-14 md:px-12 md:py-24"
     >
       <div className="mx-auto max-w-[1320px]">
         <header className="mb-12 flex flex-wrap items-end justify-between gap-6">

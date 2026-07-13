@@ -36,7 +36,7 @@ export default function RecipesPage() {
           image="/images/recipes/receip-banner.webp"
         />
 
-        <section aria-label="All recipes" className="bg-[var(--c-coconut-milk)] px-5 pb-24 pt-4 md:px-12">
+        <section aria-label="All recipes" className="bg-[var(--c-coconut-milk)] px-5 pb-16 pt-4 md:px-12 md:pb-24">
           <div className="mx-auto max-w-[1320px]">
             {/* Category chips (anchor navigation, no JS) */}
             <nav aria-label="Recipe categories" className="mb-10 flex flex-wrap gap-2">

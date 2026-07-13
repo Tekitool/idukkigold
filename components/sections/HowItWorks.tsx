@@ -12,7 +12,7 @@ const STEPS = [
     description:
       'Add 1–2 tablespoons of ROASTICOCO per serving. For richer, more intense flavor, use a heaping spoon. Trust your senses.',
     icon: '🥥',
-    visual: '/images/ph/step-1.svg',
+    visual: '/images/steps/Step-01.webp',
   },
   {
     number: '02',
@@ -21,7 +21,7 @@ const STEPS = [
     description:
       'For enhanced aroma, dry roast ROASTICOCO in your pan for 30 seconds on low heat before adding to your dish. Optional — but incredible.',
     icon: '🔥',
-    visual: '/images/ph/step-2.svg',
+    visual: '/images/steps/Step-02.webp',
   },
   {
     number: '03',
@@ -30,7 +30,7 @@ const STEPS = [
     description:
       'Stir into your curry during cooking or sprinkle as a finishing touch. Watch ordinary ingredients transform into an extraordinary dish.',
     icon: '✨',
-    visual: '/images/ph/step-3.svg',
+    visual: '/images/steps/Step-03.webp',
   },
 ]
 

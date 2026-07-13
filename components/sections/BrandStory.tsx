@@ -192,282 +192,144 @@ function StatItem({
   )
 }
 
-// ── SVG Map ───────────────────────────────────────────────────────────────
-function StoryMap() {
-  const mapRef = useRef<SVGSVGElement>(null)
-  const mapInView = useInView(mapRef, { once: true, margin: '-80px 0px' })
-
+// ── Journey map — 3D diorama photo (Kerala → UAE) ─────────────────────────
+function StoryMapPhoto() {
   return (
     <>
       <style>{`
-        .story-map-path {
-          stroke-dasharray: 300;
-          stroke-dashoffset: 300;
-        }
-        .story-map-path.animate {
-          animation: drawPath 2s var(--ease-smooth) 0.6s forwards;
-        }
-        @keyframes drawPath {
-          to { stroke-dashoffset: 0; }
+        .story-map-photo {
+          position: relative;
+          width: 100%;
+          max-width: 520px;
+          margin: 0 auto;
         }
 
-        .story-map-pin {
-          opacity: 0;
-          transform: translateY(-8px);
-        }
-        .story-map-pin.animate {
-          animation: pinDrop 0.5s var(--ease-spring) 2.4s forwards;
-        }
-        @keyframes pinDrop {
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        .story-map-pulse {
-          opacity: 0;
-        }
-        .story-map-pulse.animate {
-          animation: pulsePing 2s ease-in-out 2.8s infinite;
-        }
-        @keyframes pulsePing {
-          0%   { transform: scale(0.8); opacity: 0.7; }
-          70%  { transform: scale(1.6); opacity: 0; }
-          100% { opacity: 0; }
+        /* warm ambient glow so the tile floats on the cream canvas */
+        .story-map-photo::before {
+          content: '';
+          position: absolute;
+          inset: -10% 0;
+          background:
+            radial-gradient(ellipse 62% 58% at 62% 36%, rgba(212, 168, 83, 0.4) 0%, transparent 70%),
+            radial-gradient(ellipse 55% 50% at 30% 75%, rgba(31, 93, 73, 0.22) 0%, transparent 72%);
+          filter: blur(36px);
+          z-index: 0;
+          pointer-events: none;
         }
 
-        .story-india-highlight {
-          opacity: 0;
-        }
-        .story-india-highlight.animate {
-          animation: regionAppear 0.8s ease-out 0.2s forwards;
-        }
-        @keyframes regionAppear {
-          to { opacity: 0.4; }
-        }
-
-        .story-origin-dot {
-          opacity: 0;
-        }
-        .story-origin-dot.animate {
-          animation: originAppear 0.4s ease-out 0.3s forwards;
-        }
-        @keyframes originAppear {
-          to { opacity: 1; }
+        .story-map-frame {
+          position: relative;
+          z-index: 1;
+          aspect-ratio: 1;
+          border-radius: clamp(18px, 2.4vw, 28px);
+          overflow: hidden;
+          box-shadow:
+            0 32px 64px -28px rgba(74, 44, 26, 0.5),
+            0 12px 28px -12px rgba(74, 44, 26, 0.28);
+          transition: transform 500ms var(--ease-smooth), box-shadow 500ms var(--ease-smooth);
         }
 
-        .story-label-appear {
-          opacity: 0;
+        /* glass edge highlight over the photo */
+        .story-map-frame::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+            inset 0 1px 0 rgba(255, 255, 255, 0.35);
+          pointer-events: none;
         }
-        .story-label-appear.animate-india {
-          animation: labelFade 0.5s ease-out 0.5s forwards;
+
+        .story-map-photo:hover .story-map-frame {
+          transform: translateY(-6px);
+          box-shadow:
+            0 44px 80px -30px rgba(74, 44, 26, 0.55),
+            0 16px 36px -14px rgba(74, 44, 26, 0.3);
         }
-        .story-label-appear.animate-uae {
-          animation: labelFade 0.5s ease-out 2.5s forwards;
+
+        @media (prefers-reduced-motion: reduce) {
+          .story-map-frame,
+          .story-map-photo:hover .story-map-frame {
+            transition: none;
+            transform: none;
+          }
         }
-        @keyframes labelFade {
-          to { opacity: 1; }
+
+        /* location chips anchored to the two glowing markers in the photo */
+        .story-map-chip {
+          position: absolute;
+          z-index: 2;
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 6px 13px;
+          border-radius: var(--radius-pill, 999px);
+          font-family: var(--font-dm-sans), sans-serif;
+          font-size: 11.5px;
+          font-weight: 600;
+          letter-spacing: 0.09em;
+          text-transform: uppercase;
+          color: #FBF8F1;
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+          box-shadow: 0 6px 16px rgba(28, 16, 8, 0.35);
+          white-space: nowrap;
+        }
+
+        .story-map-chip .chip-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: currentColor;
+          box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+          flex-shrink: 0;
+        }
+
+        .story-map-chip--kerala {
+          left: 4.5%;
+          bottom: 13%;
+          background: rgba(15, 59, 46, 0.88);
+        }
+
+        .story-map-chip--uae {
+          right: 4.5%;
+          top: 46%;
+          background: rgba(181, 98, 42, 0.92);
+        }
+
+        @media (max-width: 640px) {
+          .story-map-chip {
+            font-size: 10px;
+            padding: 5px 10px;
+          }
         }
       `}</style>
 
-      <svg
-        ref={mapRef}
-        viewBox="0 0 420 380"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-label="Map showing Idukki, Kerala to UAE journey"
+      <div
+        className="story-map-photo"
         role="img"
-        style={{ width: '100%', maxWidth: '440px', margin: '0 auto', display: 'block' }}
+        aria-label="3D map showing the journey from Idukki, Kerala across the Arabian Sea to Dubai, United Arab Emirates"
       >
-        {/* Background */}
-        <rect width="420" height="380" fill="var(--c-coconut-shell)" rx="16" />
-
-        {/* Ocean subtle texture */}
-        <rect width="420" height="380" fill="rgba(123,168,138,0.04)" rx="16" />
-
-        {/* ── Simplified India outline ── */}
-        {/* Main landmass silhouette */}
-        <path
-          d="M 155 40
-             L 220 38
-             L 265 55
-             L 280 80
-             L 290 110
-             L 285 135
-             L 300 155
-             L 295 180
-             L 275 200
-             L 270 220
-             L 260 240
-             L 245 260
-             L 230 285
-             L 215 310
-             L 200 330
-             L 185 310
-             L 172 285
-             L 158 265
-             L 145 245
-             L 135 225
-             L 128 205
-             L 125 180
-             L 132 155
-             L 120 130
-             L 115 105
-             L 120 80
-             L 135 60
-             Z"
-          fill="rgba(31,93,73,0.18)"
-          stroke="rgba(31,93,73,0.45)"
-          strokeWidth="1"
-        />
-
-        {/* Sri Lanka tiny island */}
-        <ellipse cx="220" cy="345" rx="10" ry="14" fill="rgba(31,93,73,0.15)" stroke="rgba(31,93,73,0.35)" strokeWidth="0.8" />
-
-        {/* ── Kerala region highlight ── */}
-        <path
-          className={`story-india-highlight${mapInView ? ' animate' : ''}`}
-          d="M 158 265
-             L 172 285
-             L 185 310
-             L 200 330
-             L 190 320
-             L 175 300
-             L 162 278
-             Z"
-          fill="var(--c-clay-roasted)"
-          stroke="var(--c-clay-roasted)"
-          strokeWidth="1"
-          strokeLinejoin="round"
-        />
-
-        {/* Idukki origin dot */}
-        <circle
-          className={`story-origin-dot${mapInView ? ' animate' : ''}`}
-          cx="175"
-          cy="295"
-          r="5"
-          fill="var(--c-clay-roasted)"
-        />
-        <circle cx="175" cy="295" r="5" fill="var(--c-clay-roasted)" opacity="0.3" />
-
-        {/* ── UAE simplified shape ── */}
-        <path
-          d="M 305 100
-             L 340 90
-             L 365 95
-             L 380 110
-             L 370 130
-             L 350 145
-             L 325 150
-             L 308 140
-             L 300 125
-             Z"
-          fill="rgba(201,130,74,0.18)"
-          stroke="rgba(201,130,74,0.45)"
-          strokeWidth="1"
-        />
-
-        {/* ── Animated dotted route path ── */}
-        <path
-          className={`story-map-path${mapInView ? ' animate' : ''}`}
-          d="M 175 295 Q 240 200 340 118"
-          stroke="var(--c-clay-roasted)"
-          strokeWidth="1.5"
-          strokeDasharray="6 5"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.8"
-        />
-
-        {/* ── UAE destination pin ── */}
-        <g className={`story-map-pin${mapInView ? ' animate' : ''}`}>
-          <circle cx="340" cy="118" r="10" fill="var(--c-clay-roasted)" opacity="0.25" />
-          <circle cx="340" cy="118" r="6"  fill="var(--c-clay-roasted)" />
-          <path
-            d="M340 112 L340 104"
-            stroke="var(--c-clay-roasted)"
-            strokeWidth="2"
-            strokeLinecap="round"
+        <div className="story-map-frame">
+          <Image
+            src="/images/Kerala-UAE.webp"
+            alt=""
+            fill
+            sizes="(max-width: 900px) 100vw, 50vw"
+            style={{ objectFit: 'cover' }}
           />
-          {/* Pin head */}
-          <circle
-            cx="340"
-            cy="100"
-            r="6"
-            fill="var(--c-clay-roasted)"
-          />
-          <circle cx="340" cy="100" r="2.5" fill="#FFFFFF" />
-        </g>
+        </div>
 
-        {/* UAE pulse ring */}
-        <circle
-          className={`story-map-pulse${mapInView ? ' animate' : ''}`}
-          cx="340"
-          cy="118"
-          r="10"
-          fill="none"
-          stroke="var(--c-clay-roasted)"
-          strokeWidth="1.5"
-          style={{ transformOrigin: '340px 118px' }}
-        />
-
-        {/* ── Labels ── */}
-        {/* Idukki label */}
-        <g className={`story-label-appear${mapInView ? ' animate-india' : ''}`}>
-          <rect x="130" y="300" width="58" height="18" rx="4" fill="rgba(15,59,46,0.92)" />
-          <text
-            x="159"
-            y="313"
-            textAnchor="middle"
-            fill="#FBF8F1"
-            fontSize="8.5"
-            fontFamily="var(--font-recia), sans-serif"
-            fontWeight="500"
-            letterSpacing="0.05em"
-          >
-            Idukki, Kerala
-          </text>
-        </g>
-
-        {/* UAE label */}
-        <g className={`story-label-appear${mapInView ? ' animate-uae' : ''}`}>
-          <rect x="297" y="63" width="86" height="18" rx="4" fill="rgba(201,130,74,0.95)" />
-          <text
-            x="340"
-            y="76"
-            textAnchor="middle"
-            fill="#FFFFFF"
-            fontSize="8.5"
-            fontFamily="var(--font-recia), sans-serif"
-            fontWeight="600"
-            letterSpacing="0.08em"
-          >
-            UNITED ARAB EMIRATES
-          </text>
-        </g>
-
-        {/* Ocean label */}
-        <text
-          x="255"
-          y="240"
-          textAnchor="middle"
-          fill="rgba(123,168,138,0.55)"
-          fontSize="9"
-          fontFamily="var(--font-erode), Georgia, serif"
-          fontStyle="italic"
-          letterSpacing="0.1em"
-        >
-          Arabian Sea
-        </text>
-
-        {/* Decorative border */}
-        <rect
-          x="1" y="1" width="418" height="378"
-          rx="15"
-          fill="none"
-          stroke="rgba(31,93,73,0.18)"
-          strokeWidth="1"
-        />
-      </svg>
+        <span className="story-map-chip story-map-chip--kerala" aria-hidden="true">
+          <span className="chip-dot" />
+          Idukki, Kerala
+        </span>
+        <span className="story-map-chip story-map-chip--uae" aria-hidden="true">
+          <span className="chip-dot" />
+          Dubai, UAE
+        </span>
+      </div>
     </>
   )
 }
@@ -482,7 +344,7 @@ export default function BrandStory() {
       <style>{`
         .story-section {
           background: var(--surface-base);
-          padding: clamp(80px, 10vw, 140px) 0;
+          padding: clamp(64px, 9vw, 128px) 0;
           position: relative;
           overflow: hidden;
         }
@@ -706,7 +568,7 @@ export default function BrandStory() {
                 viewport={{ once: true, margin: '-80px' }}
                 style={{ width: '100%' }}
               >
-                <StoryMap />
+                <StoryMapPhoto />
               </motion.div>
             </div>
 
@@ -753,8 +615,8 @@ export default function BrandStory() {
                 whileInView="visible"
                 viewport={{ once: true, margin: '-60px' }}
               >
-                <a href="#ingredients" className="story-cta" aria-label="Discover our ingredients">
-                  <span>→ Discover Our Ingredients</span>
+                <a href="#how-it-works" className="story-cta" aria-label="See how to use ROASTICOCO">
+                  <span>→ See How It Works</span>
                 </a>
               </motion.div>
             </div>

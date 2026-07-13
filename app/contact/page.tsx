@@ -59,7 +59,7 @@ export default function ContactPage() {
           lead={`We're a small, direct team in ${COMPANY.location.city}. Message us to order any product, ask about delivery, or discuss retail and distribution — we answer quickly.`}
         />
 
-        <section aria-label="Contact channels" className="bg-[var(--c-coconut-milk)] px-5 pb-24 pt-4 md:px-12">
+        <section aria-label="Contact channels" className="bg-[var(--c-coconut-milk)] px-5 pb-16 pt-4 md:px-12 md:pb-24">
           <div className="mx-auto max-w-[1100px]">
             {/* Channels */}
             <div className="grid gap-5 md:grid-cols-3">
@@ -146,7 +146,7 @@ export default function ContactPage() {
                   {ENTITIES.importer.role}: <strong>{ENTITIES.importer.name}</strong>, {ENTITIES.importer.location}.
                 </p>
                 <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--c-text-warm)]">
-                  {ENTITIES.manufacturer.role}: {ENTITIES.manufacturer.name}, {ENTITIES.manufacturer.location} (FSSAI {ENTITIES.manufacturer.fssai}).
+                  Manufacturing: high-tech, FSSAI-licensed units in Kerala, India — the licence number is printed on every pack.
                 </p>
                 <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--c-text-warm)]">
                   {ENTITIES.exporter.role}: {ENTITIES.exporter.name}, {ENTITIES.exporter.location} (FSSAI {ENTITIES.exporter.fssai}).

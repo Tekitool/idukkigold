@@ -8,7 +8,7 @@ export default function BrandPillars() {
     <section
       id="why-idukki-gold"
       aria-label="Why Idukki Gold"
-      className="bg-[var(--c-coconut-milk)] px-5 py-20 md:px-12 md:py-28"
+      className="bg-[var(--c-coconut-milk)] px-5 py-14 md:px-12 md:py-24"
     >
       <div className="mx-auto max-w-[1320px]">
         <header className="mx-auto mb-14 max-w-2xl text-center">

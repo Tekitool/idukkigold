@@ -62,7 +62,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
             background once real photography exists; placeholder recipes keep
             the cream gradient. */}
         <section
-          className="relative px-5 pb-12 pt-36 md:px-12 md:pt-44"
+          className="relative px-5 pb-12 pt-28 md:px-12 md:pt-44"
           style={
             hasRealPhoto
               ? undefined

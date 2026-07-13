@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { WhatsAppCTA, WhatsAppIcon } from '@/components/ui/Button'
 import { WHATSAPP_URL } from '@/lib/constants'
 
@@ -10,12 +11,20 @@ import { WHATSAPP_URL } from '@/lib/constants'
    /products/roasticoco. */
 const NAV_LINKS = [
   { href: '/',                    label: 'Home',       labelAr: 'الرئيسية' },
-  { href: '/products/roasticoco', label: 'Roasticoco', labelAr: 'روستيكوكو' },
+  /* flagship: quiet typographic + breathing emphasis in the nav */
+  { href: '/products/roasticoco', label: 'Roasticoco', labelAr: 'روستيكوكو', flagship: true },
   { href: '/products',            label: 'Products',   labelAr: 'منتجاتنا' },
   { href: '/recipes',             label: 'Recipes',    labelAr: 'الوصفات' },
   { href: '/about',               label: 'About Us',   labelAr: 'من نحن' },
   { href: '/contact',             label: 'Contact',    labelAr: 'اتصل بنا' },
 ] as const
+
+/* Active-route test: exact for Home/Products (a parent of deeper routes),
+   prefix for sections with children (/recipes/x, /products/roasticoco). */
+function isActivePath(pathname: string, href: string): boolean {
+  if (href === '/' || href === '/products') return pathname === href
+  return pathname === href || pathname.startsWith(href + '/')
+}
 
 /* ════════════════════════════════════════════════════════════════════════════
    Header
@@ -30,6 +39,7 @@ const NAV_LINKS = [
 export default function Header({ onDark = false }: { onDark?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -59,12 +69,28 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
           position: fixed;
           top: 0; left: 0; right: 0;
           z-index: 50;
-          transition: background 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+          transition: border-color 250ms ease, box-shadow 250ms ease;
         }
-        .h-shell[data-scrolled="true"] {
+        /* Glass layer lives on a pseudo-element, NOT on .h-shell itself:
+           backdrop-filter on the header element makes it the containing
+           block for fixed-position descendants, which clipped the mobile
+           drawer (and its background) to the 64px header bar. */
+        .h-shell::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: -1;
           background: rgba(251, 248, 241, 0.85);
           backdrop-filter: saturate(160%) blur(18px);
           -webkit-backdrop-filter: saturate(160%) blur(18px);
+          opacity: 0;
+          transition: opacity 250ms ease;
+          pointer-events: none;
+        }
+        .h-shell[data-scrolled="true"]::before {
+          opacity: 1;
+        }
+        .h-shell[data-scrolled="true"] {
           border-bottom: 1px solid var(--c-border-soft);
           box-shadow: 0 1px 0 rgba(15, 59, 46, 0.02);
         }
@@ -85,6 +111,19 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
         }
         .h-shell[data-ondark="true"][data-scrolled="false"] .h-burger span {
           background: var(--c-coconut-milk);
+        }
+
+        /* Drawer open: the nav row floats above the cream drawer, so the
+           on-dark light ink must flip to dark — otherwise the logo and the
+           close (✕) button vanish against the drawer background. */
+        .h-shell[data-ondark="true"][data-scrolled="false"][data-menu-open="true"] .h-logo-mark {
+          color: var(--c-palm-deep);
+        }
+        .h-shell[data-ondark="true"][data-scrolled="false"][data-menu-open="true"] .h-logo-tld {
+          color: var(--c-clay-roasted);
+        }
+        .h-shell[data-ondark="true"][data-scrolled="false"][data-menu-open="true"] .h-burger span {
+          background: var(--c-palm-deep);
         }
 
         .h-nav {
@@ -177,6 +216,64 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
         }
         .h-links a:hover { color: var(--c-palm-forest); }
         .h-links a:hover::after { transform: scaleX(1); }
+
+        /* ── Active route ─────────────────────────────────────────── */
+        .h-links a[data-active] { color: var(--c-palm-forest); }
+        .h-links a[data-active]::after { transform: scaleX(1); }
+
+        /* ── Flagship item (Roasticoco) ───────────────────────────────
+           Quiet emphasis: clay ink + a touch more weight, plus a slow
+           6s "breath" — micro scale and a soft halo, transform/opacity
+           only, so neighbours never move and nothing reflows. */
+        .h-links a[data-flagship="true"] {
+          color: var(--c-clay-roasted);
+          font-weight: 600;
+          animation: flagshipBreathe 6s var(--ease-smooth) infinite;
+        }
+        .h-links a[data-flagship="true"]::before {
+          content: '';
+          position: absolute;
+          inset: -8px -14px;
+          z-index: -1;
+          border-radius: 999px;
+          background: radial-gradient(ellipse 65% 75% at 50% 55%, rgba(201, 130, 74, 0.16), transparent 72%);
+          opacity: 0;
+          pointer-events: none;
+          animation: flagshipGlow 6s var(--ease-smooth) infinite;
+        }
+        .h-links a[data-flagship="true"]::after { background: var(--c-clay-roasted); }
+        .h-links a[data-flagship="true"]:hover,
+        .h-links a[data-flagship="true"][data-active] {
+          color: var(--c-clay-deep);
+        }
+        @keyframes flagshipBreathe {
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.02); }
+        }
+        @keyframes flagshipGlow {
+          0%, 100% { opacity: 0; }
+          50%      { opacity: 1; }
+        }
+
+        /* Flagship on dark heroes: honey-gold ink + warmer halo */
+        .h-shell[data-ondark="true"][data-scrolled="false"] .h-links a[data-flagship="true"] {
+          color: var(--c-clay-honey);
+        }
+        .h-shell[data-ondark="true"][data-scrolled="false"] .h-links a[data-flagship="true"]::before {
+          background: radial-gradient(ellipse 65% 75% at 50% 55%, rgba(240, 196, 114, 0.22), transparent 72%);
+        }
+        .h-shell[data-ondark="true"][data-scrolled="false"] .h-links a[data-flagship="true"]::after {
+          background: var(--c-clay-honey);
+        }
+
+        /* Reduced motion: keep the static emphasis, stop the breathing */
+        @media (prefers-reduced-motion: reduce) {
+          .h-links a[data-flagship="true"],
+          .h-links a[data-flagship="true"]::before {
+            animation: none;
+          }
+        }
+
         @media (max-width: 880px) {
           .h-links { display: none; }
         }
@@ -230,7 +327,9 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
           position: fixed;
           inset: 0;
           z-index: 49;
-          background: var(--c-coconut-milk);
+          /* Solid cream — literal fallback so the drawer can never render
+             transparent even if the token fails to resolve. */
+          background: var(--c-coconut-milk, #FBF8F1);
           padding: 80px 24px 32px;
           padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
           display: flex;
@@ -267,6 +366,12 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
           transition: color 180ms ease;
         }
         .h-drawer-links a:hover { color: var(--c-clay-roasted); }
+        /* Flagship in the drawer: static clay emphasis (no motion needed
+           at this size — the ink change carries the hierarchy) */
+        .h-drawer-links a[data-flagship="true"] {
+          color: var(--c-clay-roasted);
+          font-weight: 600;
+        }
         .h-drawer-links a::after {
           content: '→';
           color: var(--c-clay-roasted);
@@ -285,7 +390,13 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
         }
       `}</style>
 
-      <header role="banner" className="h-shell" data-scrolled={scrolled} data-ondark={onDark}>
+      <header
+        role="banner"
+        className="h-shell"
+        data-scrolled={scrolled}
+        data-ondark={onDark}
+        data-menu-open={menuOpen}
+      >
         <nav className="h-nav" aria-label="Primary">
           {/* Mobile hamburger (column 1 on mobile only) */}
           <button
@@ -311,7 +422,14 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
           <ul className="h-links" role="list">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href}>{l.label}</Link>
+                <Link
+                  href={l.href}
+                  data-flagship={'flagship' in l && l.flagship ? 'true' : undefined}
+                  data-active={isActivePath(pathname, l.href) || undefined}
+                  aria-current={isActivePath(pathname, l.href) ? 'page' : undefined}
+                >
+                  {l.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -335,7 +453,12 @@ export default function Header({ onDark = false }: { onDark?: boolean }) {
           <ul className="h-drawer-links">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} onClick={() => setMenuOpen(false)}>
+                <Link
+                  href={l.href}
+                  onClick={() => setMenuOpen(false)}
+                  data-flagship={'flagship' in l && l.flagship ? 'true' : undefined}
+                  aria-current={isActivePath(pathname, l.href) ? 'page' : undefined}
+                >
                   {l.label}
                 </Link>
               </li>

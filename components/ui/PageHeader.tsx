@@ -25,8 +25,8 @@ export default function PageHeader({
 
   return (
     <section
-      className={`relative overflow-hidden px-5 pt-36 md:px-12 md:pt-44 ${
-        onPhoto ? 'pb-16 md:pb-24' : 'pb-14 md:pb-20'
+      className={`relative overflow-hidden px-5 pt-28 md:px-12 md:pt-44 ${
+        onPhoto ? 'pb-14 md:pb-24' : 'pb-12 md:pb-20'
       }`}
       style={
         onPhoto

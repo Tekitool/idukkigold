@@ -14,7 +14,7 @@
    ════════════════════════════════════════════════════════════════════════════ */
 
 module.exports = {
-  siteUrl: 'https://idukkigold.ae',
+  siteUrl: 'https://www.idukkigold.ae',
   generateRobotsTxt: true,
   generateIndexSitemap: false,
   changefreq: 'weekly',

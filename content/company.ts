@@ -6,10 +6,13 @@
 
    Contact + socials verified against the official links hub
    (https://linktr.ee/idukkigold.ae) on 2026-07-12.
-   Entities verified against pack artwork LABEL-01 (printed on pack) [H].
+   Exporter/importer verified against pack artwork LABEL-01 [H]; the
+   manufacturing entity is intentionally generic (see ENTITIES policy note).
    ════════════════════════════════════════════════════════════════════════════ */
 
-export const SITE_URL = 'https://idukkigold.ae'
+/* www is the primary host in production (apex 308-redirects to it) —
+   canonicals, OG URLs, JSON-LD @ids, and the sitemap must all match it. */
+export const SITE_URL = 'https://www.idukkigold.ae'
 
 export const COMPANY = {
   name: 'Idukki Gold',
@@ -49,14 +52,18 @@ export const SOCIALS = {
   snapchat: 'https://snapchat.com/t/PwHfaH9Z',
 } as const
 
-/* ── Legal entities — as printed on pack LABEL-01 [H] ───────────────────── */
+/* ── Legal entities ──────────────────────────────────────────────────────
+   OWNER POLICY (permanent): Idukki Gold works with multiple manufacturing
+   partners. NEVER name a manufacturing company, its address, or its FSSAI
+   licence number anywhere on the site. Manufacturing is always described
+   generically: "high-tech, high-quality manufacturing units in Kerala,
+   India". Exporter and importer remain as printed on pack LABEL-01 [H]. */
 export const ENTITIES = {
   brand: { name: 'Idukki Gold', role: 'Brand', location: 'UAE' },
   manufacturer: {
-    name: 'RAAZA Healthy Foods',
-    role: 'Manufactured by',
-    location: 'Malappuram, Kerala, India',
-    fssai: '21324229000681',
+    name: 'High-tech manufacturing units',
+    role: 'Manufactured at',
+    location: 'Kerala, India',
   },
   exporter: {
     name: 'The Surya Legacy Ventures',

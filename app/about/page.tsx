@@ -38,7 +38,7 @@ export default function AboutPage() {
         />
 
         {/* Mission + Vision */}
-        <section aria-label="Mission and vision" className="bg-[var(--c-coconut-milk)] px-5 pb-20 pt-4 md:px-12">
+        <section aria-label="Mission and vision" className="bg-[var(--c-coconut-milk)] px-5 pb-14 pt-4 md:px-12 md:pb-20">
           <div className="mx-auto grid max-w-[1100px] gap-6 md:grid-cols-2">
             <article className="rounded-3xl border border-[var(--c-border-soft)] bg-[var(--c-coconut-white)] p-8">
               <p className="mb-2 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[var(--c-clay-roasted)]">
@@ -62,7 +62,7 @@ export default function AboutPage() {
         </section>
 
         {/* Heritage narrative */}
-        <section aria-label="Our heritage" className="bg-[var(--c-coconut-warm)] px-5 py-20 md:px-12">
+        <section aria-label="Our heritage" className="bg-[var(--c-coconut-warm)] px-5 py-14 md:px-12 md:py-20">
           <div className="mx-auto max-w-[820px]">
             <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[var(--c-clay-roasted)]">
               Our Heritage
@@ -93,8 +93,9 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Manufacturing & entities — label-verified */}
-        <section aria-label="Manufacturing and quality" className="bg-[var(--c-coconut-milk)] px-5 py-20 md:px-12">
+        {/* Manufacturing & entities — manufacturing partners are never named
+            on the site (owner policy); exporter/importer as printed on pack */}
+        <section aria-label="Manufacturing and quality" className="bg-[var(--c-coconut-milk)] px-5 py-14 md:px-12 md:py-20">
           <div className="mx-auto max-w-[1100px]">
             <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[var(--c-clay-roasted)]">
               Manufacturing Excellence
@@ -103,7 +104,9 @@ export default function AboutPage() {
               Who makes, ships, and stands behind our products
             </h2>
             <p className="mt-4 max-w-2xl font-sans text-base leading-relaxed text-[var(--c-text-warm)]">
-              Full supply-chain transparency, exactly as printed on every pack:
+              Our products are made in high-tech, high-quality manufacturing
+              units in Kerala — every facility FSSAI-licensed — then exported
+              and distributed by our registered partners:
             </p>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               {[ENTITIES.manufacturer, ENTITIES.exporter, ENTITIES.importer].map((e) => (
