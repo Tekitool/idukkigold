@@ -55,7 +55,7 @@ export default function HeritageStory() {
 
       <div className="relative mx-auto grid max-w-[1320px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         {/* Narrative */}
-        <div className="flex flex-col justify-center">
+        <div className="flex flex-col justify-start">
           <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[var(--c-clay-roasted)]">
             Our Story · Our Standards
           </p>
@@ -81,27 +81,11 @@ export default function HeritageStory() {
               More about the company <span aria-hidden="true">→</span>
             </Link>
           </div>
-
-          {/* Real pack artwork — the bowl of roasted powder itself. In-flow,
-              so it can never overlap text at any viewport. */}
-          <Parallax speed={10} className="mt-8 self-center lg:self-start">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/elements/roasticoco-powder01.webp"
-              alt="Roasted coconut powder heaped in a wooden bowl beside a split coconut — the heart of ROASTICOCO"
-              width={2400}
-              height={1600}
-              className="h-auto w-[300px] drop-shadow-[0_22px_36px_rgba(15,59,46,0.18)] md:w-[360px]"
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-            />
-          </Parallax>
         </div>
 
         {/* Journey steps — content-start keeps cards at their natural height
             instead of stretching to fill the (taller) narrative column */}
-        <ol className="grid gap-4 self-center sm:grid-cols-2 content-start" aria-label="How we work">
+        <ol className="grid gap-4 self-start sm:grid-cols-2 content-start" aria-label="How we work">
           {steps.map((s) => (
             <li
               key={s.k}

@@ -48,17 +48,18 @@ export default function IngredientCinema() {
           }}
         >
           <Parallax speed={26} className="ic-art-wrap">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/elements/roasticoco-powder01.webp"
+            {/* next/image serves DPR-matched variants at q=90 so the powder
+                bowl stays crystal-sharp on retina screens */}
+            <Image
+              src="/images/roasticoco-powder.webp"
               alt=""
               aria-hidden="true"
-              width={2400}
-              height={1600}
-              loading="lazy"
-              decoding="async"
+              width={1200}
+              height={1200}
+              sizes="(max-width: 768px) 340px, 430px"
+              quality={90}
               style={{
-                width: 'clamp(200px, 32vw, 340px)',
+                width: 'clamp(260px, 36vw, 430px)',
                 height: 'auto',
                 margin: '0 auto 18px',
                 filter: 'drop-shadow(0 18px 30px rgba(15,59,46,0.18))',
@@ -115,6 +116,10 @@ export default function IngredientCinema() {
       </div>
 
       <style>{`
+        /* grid items must never inflate to an image's intrinsic width */
+        .ingredient-grid > * {
+          min-width: 0;
+        }
         @media (max-width: 1024px) {
           .ingredient-grid {
             grid-template-columns: repeat(2, 1fr) !important;
@@ -123,14 +128,6 @@ export default function IngredientCinema() {
         @media (max-width: 640px) {
           .ingredient-grid {
             grid-template-columns: 1fr !important;
-          }
-          /* single-column cards get a little extra height so the back face
-             (photo + full text stack) never clips */
-          .ic-flip {
-            aspect-ratio: 3 / 4 !important;
-          }
-          .ic-back-desc {
-            -webkit-line-clamp: 3 !important;
           }
         }
       `}</style>
@@ -170,7 +167,6 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
       className="ic-flip"
       style={{
         position: 'relative',
-        aspectRatio: '4 / 5',
         cursor: 'pointer',
         perspective: '1200px',
       }}
@@ -185,21 +181,42 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
         }
       }}
     >
+      {/* Grid-stacked faces: the card is as tall as its TALLEST face, so
+          the back's full description always fits — any text, any width.
+          The front's 3:4 aspect sets the minimum height. */}
       <div
         className="ingredient-card"
         style={{
-          position: 'relative',
+          display: 'grid',
+          /* the single track must never exceed the card: an implicit `auto`
+             column would size to the image's max-content and overflow */
+          gridTemplateColumns: 'minmax(0, 1fr)',
           width: '100%',
-          height: '100%',
           transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
         }}
       >
+        {/* Invisible 3:4 spacer — sets the card's MINIMUM height; the grid
+            row still grows to the tallest face, so full descriptions always
+            fit and both faces stretch to exactly the same size */}
+        <div
+          aria-hidden="true"
+          style={{
+            gridArea: '1 / 1',
+            width: '100%',
+            aspectRatio: '3 / 4',
+            visibility: 'hidden',
+            pointerEvents: 'none',
+          }}
+        />
+
         {/* FRONT FACE */}
         <div
           className="card-front"
           style={{
-            position: 'absolute',
-            inset: 0,
+            gridArea: '1 / 1',
+            position: 'relative',
+            width: '100%',
+            minWidth: 0,
             borderRadius: 'var(--radius-lg)',
             overflow: 'hidden',
           }}
@@ -269,20 +286,37 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
             >
               {ingredient.name}
             </p>
-            <p
+            {/* Origin pill — same shape language as the old back-face badge,
+                on a solid cream ground so it stays legible over the photo */}
+            <span
               style={{
-                fontFamily: 'var(--font-recia)',
-                fontSize: '13.5px',
-                fontWeight: 500,
-                color: 'rgba(255,255,255,0.92)',
-                marginTop: '6px',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                textShadow: '0 1px 10px rgba(28,16,8,0.5)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                marginTop: '10px',
+                background: 'rgba(253, 246, 236, 0.92)',
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
+                border: '1px solid rgba(181, 98, 42, 0.35)',
+                borderRadius: 'var(--radius-pill)',
+                padding: '4px 12px',
+                boxShadow: '0 2px 10px rgba(28, 16, 8, 0.25)',
               }}
             >
-              {ingredient.origin}
-            </p>
+              <span style={{ fontSize: '11px', lineHeight: 1 }} aria-hidden="true">📍</span>
+              <span
+                style={{
+                  fontFamily: 'var(--font-dm-sans)',
+                  fontSize: 'var(--type-xs)',
+                  color: 'var(--brand-copper)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.1em',
+                  fontWeight: 600,
+                }}
+              >
+                {ingredient.origin}
+              </span>
+            </span>
           </div>
         </div>
 
@@ -290,8 +324,10 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
         <div
           className="card-back"
           style={{
-            position: 'absolute',
-            inset: 0,
+            gridArea: '1 / 1',
+            position: 'relative',
+            width: '100%',
+            minWidth: 0,
             borderRadius: 'var(--radius-lg)',
             /* pure white when the close-up exists so its background blends
                seamlessly into the card */
@@ -304,48 +340,19 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
           }}
           aria-hidden={!isFlipped}
         >
-          {/* Close-up band — top of the card. `contain` keeps the whole
-              photo visible (never cropped); its white studio background
-              merges into the white card. */}
+          {/* Close-up — full card width at the photo's natural 5:4 ratio:
+              both edges touch the card, nothing is cropped, and the pure
+              white backdrop merges seamlessly into the white card. */}
           {ingredient.imageDetail ? (
-            <div
-              style={{
-                position: 'relative',
-                width: '100%',
-                height: '42%',
-                flexShrink: 0,
-                background: '#FFFFFF',
-                display: 'flex',
-                justifyContent: 'center',
-              }}
-            >
-              {/* inner box matches the photo's 5:4 shape so the edge fade
-                  tracks the photo itself, not the full-width band */}
-              <div
-                style={{
-                  position: 'relative',
-                  height: '100%',
-                  aspectRatio: '5 / 4',
-                  maxWidth: '100%',
-                }}
-              >
-                <Image
-                  src={ingredient.imageDetail}
-                  alt={`${ingredient.name} — close-up`}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  style={{
-                    objectFit: 'contain',
-                    /* the studio shots have a faintly grey backdrop — fade the
-                       photo edges so it melts into the white card instead of
-                       showing a hard rectangle */
-                    maskImage:
-                      'radial-gradient(ellipse 100% 100% at 50% 50%, black 55%, transparent 96%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 100% 100% at 50% 50%, black 55%, transparent 96%)',
-                  }}
-                />
-              </div>
+            <div style={{ width: '100%', flexShrink: 0, background: '#FFFFFF' }}>
+              <Image
+                src={ingredient.imageDetail}
+                alt={`${ingredient.name} — close-up`}
+                width={1500}
+                height={1200}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                style={{ width: '100%', height: 'auto', display: 'block' }}
+              />
             </div>
           ) : null}
 
@@ -354,9 +361,9 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: 'var(--space-xs)',
+              gap: ingredient.imageDetail ? '5px' : 'var(--space-xs)',
               padding: ingredient.imageDetail
-                ? '4px var(--space-md) var(--space-md)'
+                ? '6px var(--space-md) 12px'
                 : 'var(--space-md)',
               flexGrow: 1,
               minHeight: 0,
@@ -366,7 +373,9 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
           <h3
             style={{
               fontFamily: 'var(--font-erode)',
-              fontSize: 'clamp(22px, 2.5vw, 28px)',
+              fontSize: ingredient.imageDetail
+                ? 'clamp(21px, 2.2vw, 24px)'
+                : 'clamp(22px, 2.5vw, 28px)',
               fontWeight: 700,
               color: 'var(--c-palm-deep)',
               letterSpacing: '-0.025em',
@@ -377,54 +386,27 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
             {ingredient.name}
           </h3>
 
-          {/* Origin Badge */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'rgba(181, 98, 42, 0.15)',
-              border: '1px solid rgba(181, 98, 42, 0.3)',
-              borderRadius: 'var(--radius-pill)',
-              padding: '3px 10px',
-              width: 'fit-content',
-            }}
-          >
-            <span style={{ fontSize: '11px' }} aria-hidden="true">📍</span>
-            <span
-              style={{
-                fontFamily: 'var(--font-dm-sans)',
-                fontSize: 'var(--type-xs)',
-                color: 'var(--brand-copper)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.1em',
-                fontWeight: 500,
-              }}
-            >
-              {ingredient.origin}
-            </span>
-          </div>
-
-          {/* Flavor Note */}
+          {/* Flavor Note — hugs the name (origin lives on the front pill) */}
           <p
             style={{
               fontFamily: 'var(--font-playfair)',
               fontStyle: 'italic',
               fontSize: 'var(--type-sm)',
               color: 'var(--brand-muted)',
-              margin: '4px 0',
+              margin: ingredient.imageDetail ? '0 0 4px' : '4px 0',
             }}
           >
             &ldquo;{ingredient.flavorNote}&rdquo;
           </p>
 
-          {/* Divider */}
-          <div
-            style={{
-              height: '1px',
-              background: 'rgba(181, 98, 42, 0.2)',
-            }}
-          />
+          {ingredient.imageDetail ? null : (
+            <div
+              style={{
+                height: '1px',
+                background: 'rgba(181, 98, 42, 0.2)',
+              }}
+            />
+          )}
 
           {/* Description — clamped when the close-up shares the card */}
           <p
@@ -433,17 +415,11 @@ function IngredientCard({ ingredient }: { ingredient: Ingredient }) {
               fontFamily: 'var(--font-dm-sans)',
               fontSize: 'var(--type-sm)',
               color: 'var(--text-secondary)',
-              lineHeight: 1.65,
+              lineHeight: ingredient.imageDetail ? 1.55 : 1.65,
               margin: 0,
               flexGrow: ingredient.imageDetail ? 0 : 1,
-              ...(ingredient.imageDetail
-                ? {
-                    display: '-webkit-box',
-                    WebkitLineClamp: 4,
-                    WebkitBoxOrient: 'vertical' as const,
-                    overflow: 'hidden',
-                  }
-                : {}),
+              /* no clamp: the grid-stacked card grows to fit the full text */
+              flexShrink: 0,
             }}
           >
             {ingredient.description}

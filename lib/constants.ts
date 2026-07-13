@@ -71,7 +71,7 @@ export const INGREDIENTS: Ingredient[] = [
     color: '#8B4513',
     image: '/images/ph/ingredient-1.svg',
     imageBowl: '/images/ingredients/01-roastedcoconut.webp',
-    imageDetail: '/images/ingredients/01-roastedcoconu-close.webp',
+    imageDetail: '/images/ingredients/01-roastedcoconut-close.webp',
     description:
       'The soul of ROASTICOCO. Coconut slow-roasted to a deep golden brown, unlocking complex nutty aromatics that no fresh coconut can replicate.',
   },
